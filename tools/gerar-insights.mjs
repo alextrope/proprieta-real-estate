@@ -35,7 +35,7 @@ if (erros.length) { console.error('Nada foi gerado:\n' + erros.join('\n')); proc
 itens.sort((a, b) => b.data.localeCompare(a.data));
 
 const e = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const nb = s => e(s).replace(/R\$ /g, 'R$&nbsp;');
+const nb = s => e(s).replace(/R\$ /g, () => 'R$&nbsp;');
 const dt = (d, o) => new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC', ...o }).format(new Date(d + 'T12:00:00Z'));
 const longa = d => dt(d, { day: 'numeric', month: 'long', year: 'numeric' });
 const cont = c => itens.filter(n => n.categoria === c).length;
@@ -71,7 +71,7 @@ const rodape = `<footer class="rodape"><p>Curadoria de notícias publicadas por 
 
 const pLista = c => {
   const l = c ? itens.filter(n => n.categoria === c) : itens;
-  return `${topo}<div class="capa">${janelas}<div><h1>${c ? CATS[c] : 'Proprietà Insights'}</h1><p>${c ? 'Notícias de ' + CATS[c].toLowerCase() + ' no Proprietà Insights' : 'Mercado imobiliário do Rio, curadoria diária'}</p></div></div>${filtros(c)}<main>${porData(l)}</main>${cta}${rodape}`;
+  return `${topo}<div class="capa">${janelas}<div><h1>${c ? CATS[c] : 'Proprietà Insights'}</h1><p>${c ? 'Proprietà Insights, notícias por categoria' : 'Mercado imobiliário do Rio, curadoria diária'}</p></div></div>${filtros(c)}<main>${porData(l)}</main>${cta}${rodape}`;
 };
 const pItem = n => {
   const rel = itens.filter(x => x.categoria === n.categoria && x !== n).concat(itens.filter(x => x.categoria !== n.categoria)).slice(0, 3);
@@ -105,7 +105,7 @@ ${v('home', caixa)}${v('lista', pLista())}${Object.keys(CATS).filter(cont).map(c
   };
   fs.rmSync('insights', { recursive: true, force: true });
   pag('', 'Mercado imobiliário do Rio', 'Curadoria diária de notícias do mercado imobiliário do Rio de Janeiro.', pLista());
-  for (const c of Object.keys(CATS)) if (cont(c)) pag('categoria/' + c, CATS[c], `Notícias de ${CATS[c].toLowerCase()} no mercado imobiliário do Rio.`, pLista(c));
+  for (const c of Object.keys(CATS)) if (cont(c)) pag('categoria/' + c, CATS[c], `${CATS[c]}: notícias do mercado imobiliário do Rio.`, pLista(c));
   for (const n of itens) pag(n.slug, n.titulo, n.resumo.slice(0, 155).replace(/\s\S*$/, '') + '…', pItem(n));
 }
 console.log(`${itens.length} notícias, ${Object.keys(CATS).filter(cont).length} categorias`);
