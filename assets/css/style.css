@@ -412,3 +412,12 @@
 
   /* utility */
   .fade-line{ width:44px; height:1px; background:var(--gold); margin:0 auto 28px; }
+
+  /* ---------- INSIGHTS: últimas notícias na home ---------- */
+  .insights-lista{ list-style:none; text-align:left; margin:0 0 28px; }
+  .insights-lista li{ padding:18px 0; border-bottom:1px solid var(--gold-dim); }
+  .insights-lista a{ display:block; font-family:var(--serif); font-size:19px; line-height:1.35; color:var(--ivory); transition:color .3s; }
+  .insights-lista a:hover{ color:var(--gold-light); }
+  .insights-lista span{ display:block; margin-top:6px; font-size:13px; color:var(--ivory-dim); }
+  .insights-todas{ display:inline-block; padding:10px 0; font-size:15px; color:var(--gold-light); border-bottom:1px solid var(--gold-dim); }
+  @media(max-width:520px){ .insights-box{ padding:48px 24px; } }

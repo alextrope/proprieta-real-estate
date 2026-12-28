@@ -81,7 +81,7 @@ const pItem = n => {
 <section class="mais"><h2>Outras notícias</h2><ul>${rel.map(r => `<li><span>${CATS[r.categoria]}, ${dt(r.data, { day: '2-digit', month: '2-digit' })}</span><a href="${L.item(r.slug)}">${nb(r.titulo)}</a></li>`).join('')}</ul></section>${cta}${rodape}`;
 };
 // trecho da home: mesma caixa que hoje mostra "Em breve"
-export const home = `<ul class="insights-lista">${itens.slice(0, 3).map(n => `<li><a href="${L.item(n.slug)}">${nb(n.titulo)}</a><span>${CATS[n.categoria]} · ${e(n.fonte)} · ${dt(n.data, { day: '2-digit', month: '2-digit' })}</span></li>`).join('')}</ul><a class="insights-todas" href="${L.lista}">Ver todas as notícias</a>`;
+export const home = `<ul class="insights-lista">${itens.slice(0, 3).map(n => `<li><a href="${L.item(n.slug)}">${nb(n.titulo)}</a><span>${CATS[n.categoria]} · ${e(n.fonte)} · ${dt(n.data, { day: '2-digit', month: '2-digit' })}</span></li>`).join('')}</ul><a class="insights-todas" href="${L.lista}"><span class="lang-pt">Ver todas as notícias</span><span class="lang-en">See all news (in Portuguese)</span></a>`;
 
 const fontes = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">';
 const css = fs.readFileSync('assets/css/insights.css', 'utf8');
@@ -93,6 +93,7 @@ if (previa) {
 .barra{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;background:#fff;color:#1A3530;padding:8px clamp(16px,4vw,48px);font-size:14px}.barra b{font-weight:600;margin-right:auto}.barra a{padding:10px 0;color:#1A3530}
 .home-hoje{background:#232323;color:#f6f3ec;padding:56px 20px 90px;min-height:80vh}.home-hoje>h2{display:none}.legenda{max-width:640px;margin:0 auto 32px;color:#c9c5bc;font-size:15px}.caixa{max-width:640px;margin:0 auto;border:1px solid rgba(201,169,110,.35);border-radius:3px;padding:48px clamp(20px,5vw,48px);text-align:center}.sobre{color:#c9a96e;font-weight:600;margin:0 0 20px}
 .insights-lista{list-style:none;padding:0;margin:0 0 28px;text-align:left}.insights-lista li{padding:18px 0;border-bottom:1px solid rgba(201,169,110,.35)}.insights-lista a{font:400 19px/1.35 Georgia,serif;color:#f6f3ec;text-decoration:none;display:block}.insights-lista span{font-size:14px;color:#b5b0a5}.insights-todas{color:#d4b483;display:inline-block;padding:10px 0}
+.lang-en{display:none}
 </style></head><body><div class="barra"><b>Prévia, nada foi publicado no site</b><a href="#home">Na página inicial</a><a href="#lista">Lista</a><a href="#n-${itens.find(n => n.categoria === 'centro').slug}">Notícia</a></div>
 ${v('home', caixa)}${v('lista', pLista())}${Object.keys(CATS).filter(cont).map(c => v('cat-' + c, pLista(c))).join('')}${itens.map(n => v('n-' + n.slug, pItem(n))).join('')}
 <script>{const abre=()=>{const h=location.hash.slice(1)||'lista';if(h.startsWith('contato-'))return;const a=document.getElementById('v-'+h)||document.getElementById('v-lista');document.querySelectorAll('.vista').forEach(x=>x.hidden=x!==a);const f=a.querySelector('.filtros [aria-current]');if(f)f.parentNode.scrollLeft=f.offsetLeft-60;scrollTo(0,0)};addEventListener('hashchange',abre);abre()}</script></body></html>`);
@@ -103,6 +104,10 @@ ${v('home', caixa)}${v('lista', pLista())}${Object.keys(CATS).filter(cont).map(c
     const u = `${SITE}/insights/${rota ? rota + '/' : ''}`;
     fs.writeFileSync(f, `<!DOCTYPE html>\n<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>${e(titulo)} | Proprietà Insights</title><meta name="description" content="${e(desc)}"><link rel="canonical" href="${u}"><link rel="icon" href="/favicon.ico"><meta property="og:type" content="website"><meta property="og:title" content="${e(titulo)}"><meta property="og:description" content="${e(desc)}"><meta property="og:url" content="${u}"><meta property="og:image" content="${SITE}/assets/images/hero-bg.jpg">${fontes}<link rel="stylesheet" href="/assets/css/insights.css"></head><body>${corpo}</body></html>\n`);
   };
+  const h = fs.readFileSync('index.html', 'utf8');
+  const marca = /(<!-- INSIGHTS:INICIO[^>]*-->)[\s\S]*?([ \t]*<!-- INSIGHTS:FIM -->)/;
+  if (!marca.test(h)) { console.error('Marcadores do Insights não encontrados em index.html'); process.exit(1); }
+  fs.writeFileSync('index.html', h.replace(marca, (_, a, b) => a + '\n      ' + home + '\n' + b));
   fs.rmSync('insights', { recursive: true, force: true });
   pag('', 'Mercado imobiliário do Rio', 'Curadoria diária de notícias do mercado imobiliário do Rio de Janeiro.', pLista());
   for (const c of Object.keys(CATS)) if (cont(c)) pag('categoria/' + c, CATS[c], `${CATS[c]}: notícias do mercado imobiliário do Rio.`, pLista(c));
